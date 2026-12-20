@@ -2,9 +2,10 @@ import type {
   OrderCreatedBy,
   OrderListItem,
 } from "@/features/orders/model/order.types";
-import { getOrderSourceLabel } from "@/pages/orders-page/order-details/utils/order-details.utils";
-
-type TranslateFn = (key: string, options?: Record<string, unknown>) => string;
+import {
+  getOrderSourceLabel,
+  type TranslateFn,
+} from "@/pages/orders-page/order-details/utils/order-details.utils";
 
 export function formatOrderCustomerName(order: OrderListItem): string {
   return (

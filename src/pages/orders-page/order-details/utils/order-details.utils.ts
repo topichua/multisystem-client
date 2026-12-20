@@ -7,7 +7,9 @@ export { formatMoney };
 type OrderItem = OrderDetails["items"][number];
 type OrderEvent = OrderDetails["events"][number];
 type JsonRecord = Record<string, unknown>;
-type TranslateFn = (key: string, options?: Record<string, unknown>) => string;
+export type TranslateFn = (
+  ...args: [key: string] | [key: string, options: Record<string, unknown>]
+) => string;
 
 export const EMPTY_VALUE = "—";
 

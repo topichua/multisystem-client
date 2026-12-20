@@ -51,7 +51,7 @@ export const BillingPaymentMethodCard = ({
             </S.PaymentMethodSubtitle>
             {buttonState.helperKey && (
               <S.PaidUntilText>
-                {t(buttonState.helperKey, buttonState.helperValues)}
+                {t(buttonState.helperKey, buttonState.helperValues ?? {})}
               </S.PaidUntilText>
             )}
           </S.PaymentMethodText>
