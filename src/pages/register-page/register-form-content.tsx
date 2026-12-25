@@ -1,5 +1,5 @@
 import { Alert, Button, Checkbox, Form, Input } from "antd";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -35,6 +35,15 @@ export const RegisterFormContent = ({
     [t],
   );
 
+  // The submit button is below the fold on small screens, the error is above it.
+  const submitErrorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (submitError) {
+      submitErrorRef.current?.scrollIntoView({ block: "center" });
+    }
+  }, [submitError]);
+
   return (
     <>
       <S.Header>
@@ -43,12 +52,14 @@ export const RegisterFormContent = ({
       </S.Header>
 
       {submitError && (
-        <Alert
-          type="error"
-          showIcon
-          title={submitError}
-          style={{ marginBottom: 24 }}
-        />
+        <div ref={submitErrorRef}>
+          <Alert
+            type="error"
+            showIcon
+            title={submitError}
+            style={{ marginBottom: 24 }}
+          />
+        </div>
       )}
 
       <Form

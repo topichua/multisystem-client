@@ -3335,13 +3335,19 @@
     "hasAccount": "Already have an account? <loginLink>Log in</loginLink>",
     "submit": "Register",
     "submitError": "Failed to register",
+    "emailNotSent": "We could not send the confirmation email. Check the address and try again.",
     "successTitle": "Check your email",
     "successDescription": "We sent a confirmation link to {{email}}. Open it to complete registration.",
     "goToLogin": "Go to login",
     "confirmMissingToken": "The confirmation link is invalid or does not contain a token.",
-    "confirmError": "Failed to confirm registration",
-    "confirmSuccessTitle": "Account confirmed",
-    "confirmSuccessDescription": "Your account is ready. The login page will open in 3 seconds."
+    "confirmError": "We could not complete the registration. Try again: the link is still valid.",
+    "confirmExpired": "This link has expired. Register again to get a new one.",
+    "confirmInvalid": "This link is not valid. Open the link from the latest email or register again.",
+    "confirmUsed": "This link has already been used. Log in with your email and password.",
+    "confirmRetry": "Try again",
+    "registerAgain": "Register again",
+    "confirmSuccessTitle": "Email confirmed",
+    "confirmSuccessDescription": "Your company has been created. The login page will open in 3 seconds."
   },
   "invitation": {
     "title": "Create your account",

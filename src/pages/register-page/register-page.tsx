@@ -4,9 +4,11 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
+import { getApiErrorCode } from "@/api/get-api-error-code";
 import { getApiErrorMessage } from "@/api/get-api-error-message";
 import { pagesMap } from "@/app/router/pages-map";
 import { authApi } from "@/features/auth/api/auth-api";
+import { REGISTRATION_ERROR_CODES } from "@/features/auth/api/registration-error-codes";
 
 import * as S from "./register-page.styled";
 import { RegisterFormContent } from "./register-form-content";
@@ -59,6 +61,11 @@ export const RegisterPage = () => {
             errors: [t("register.emailExists")],
           },
         ]);
+        return;
+      }
+
+      if (getApiErrorCode(error) === REGISTRATION_ERROR_CODES.emailNotSent) {
+        setSubmitError(t("register.emailNotSent"));
         return;
       }
 
