@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { CharacteristicTypeTag } from "@/features/characteristics/components/characteristic-type-tag";
+import { getCharacteristicFullDisplayLabel } from "@/features/characteristics/utils/characteristic-label";
 import type { VariantCustomField } from "@/features/products/model/product-create-api.types";
 import { getDraftCustomFieldFilter } from "@/features/products/model/products-list-custom-field-filters";
 import { useProductsStore } from "@/features/products/model/use-products-store";
@@ -12,11 +13,6 @@ import { useProductsStore } from "@/features/products/model/use-products-store";
 import { CustomFieldFilterRow } from "./products-list-custom-field-filter-row";
 
 const { Text } = Typography;
-
-function fieldDisplayLabel(field: VariantCustomField): string {
-  const displayName = field.displayName?.trim();
-  return displayName || field.label;
-}
 
 type ProductsListCustomFieldFiltersSectionProps = {
   fields: VariantCustomField[];
@@ -94,7 +90,7 @@ export const ProductsListCustomFieldFiltersSection = observer(
                 value={selectedFieldIds}
                 options={activeFields.map((field) => ({
                   value: field.id,
-                  label: fieldDisplayLabel(field),
+                  label: getCharacteristicFullDisplayLabel(field),
                 }))}
                 optionRender={(option) => {
                   const field = fieldById.get(Number(option.value));

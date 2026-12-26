@@ -9,7 +9,10 @@ import { useCharacteristicsStore } from "@/features/characteristics/model/use-ch
 import { CharacteristicsEmptyState } from "./components/characteristics-empty-state";
 import { CharacteristicsLibraryGroupsSetup } from "./components/characteristics-library-groups-setup";
 import type { ProductsCharacteristicsOutletContext } from "./products-characteristics-layout";
-import { sortCharacteristicsByOrder } from "./products-characteristics.utils";
+import {
+  buildCharacteristicSections,
+  flattenCharacteristicSections,
+} from "./characteristic-sections.utils";
 
 type EmptyView = "empty" | "library-setup";
 
@@ -24,7 +27,9 @@ export const ProductsCharacteristicsIndex = observer(() => {
   }
 
   if (store.items.length > 0) {
-    const [firstCharacteristic] = sortCharacteristicsByOrder(store.items);
+    const [firstCharacteristic] = flattenCharacteristicSections(
+      buildCharacteristicSections(store.items, store.groups),
+    );
 
     return (
       <Navigate
@@ -42,7 +47,7 @@ export const ProductsCharacteristicsIndex = observer(() => {
 
   return (
     <CharacteristicsEmptyState
-      onCreateClick={onCreateClick}
+      onCreateClick={() => onCreateClick()}
       onAddLibraryClick={() => setEmptyView("library-setup")}
     />
   );

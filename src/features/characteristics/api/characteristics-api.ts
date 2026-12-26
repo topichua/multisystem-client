@@ -4,6 +4,9 @@ import type {
   Characteristic,
   CharacteristicCreatePayload,
   CharacteristicDetail,
+  CharacteristicGroup,
+  CharacteristicGroupPayload,
+  CharacteristicGroupsListResponse,
   CharacteristicLibraryInstallGroupPayload,
   CharacteristicLibraryInstallGroupResponse,
   CharacteristicLibraryInstallPayload,
@@ -21,6 +24,41 @@ export const characteristicsApi = {
     const { data } = await apiClient.get<CharacteristicsListResponse>(basePath);
 
     return data;
+  },
+
+  listGroups: async (): Promise<CharacteristicGroupsListResponse> => {
+    const { data } = await apiClient.get<CharacteristicGroupsListResponse>(
+      `${basePath}/groups`,
+    );
+
+    return data;
+  },
+
+  createGroup: async (
+    payload: CharacteristicGroupPayload,
+  ): Promise<CharacteristicGroup> => {
+    const { data } = await apiClient.post<CharacteristicGroup>(
+      `${basePath}/groups`,
+      payload,
+    );
+
+    return data;
+  },
+
+  updateGroup: async (
+    groupId: number,
+    payload: CharacteristicGroupPayload,
+  ): Promise<CharacteristicGroup> => {
+    const { data } = await apiClient.patch<CharacteristicGroup>(
+      `${basePath}/groups/${groupId}`,
+      payload,
+    );
+
+    return data;
+  },
+
+  deleteGroup: async (groupId: number): Promise<void> => {
+    await apiClient.delete(`${basePath}/groups/${groupId}`);
   },
 
   getLibrary: async (): Promise<CharacteristicLibraryResponse> => {

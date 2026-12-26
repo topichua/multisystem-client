@@ -38,6 +38,7 @@ export type CreateProductVariantCustomFieldNewFieldValue = {
   field: {
     name: string;
     type: CreateProductCustomFieldType;
+    groupId?: number;
   };
   value: string;
   order: number;
@@ -81,6 +82,7 @@ export type UpdateProductVariantCustomFieldValue = {
     id?: number;
     name?: string;
     type?: CreateProductCustomFieldType;
+    groupId?: number;
   };
   value: string;
   order?: number;

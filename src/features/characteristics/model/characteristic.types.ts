@@ -1,11 +1,31 @@
 export type CharacteristicFieldType = "options" | "text";
 
+export type CharacteristicGroupRef = {
+  id: number;
+  name: string;
+};
+
+export type CharacteristicGroup = CharacteristicGroupRef & {
+  /** Includes archived fields; only a group with 0 fields can be deleted. */
+  fieldCount: number;
+};
+
+export type CharacteristicGroupsListResponse = {
+  workspaceId: number;
+  items: CharacteristicGroup[];
+};
+
+export type CharacteristicGroupPayload = {
+  name: string;
+};
+
 export type CharacteristicBase = {
   id: number;
   key: string;
   label: string;
   displayName?: string | null;
   type: CharacteristicFieldType;
+  group?: CharacteristicGroupRef | null;
   sortOrder: number;
   archivedAt: string | null;
 };
@@ -51,6 +71,7 @@ export type CharacteristicCreatePayload = {
   label: string;
   displayName?: string;
   type: CharacteristicFieldType;
+  groupId?: number | null;
   options?: string[];
   sortOrder: number;
 };
@@ -58,6 +79,8 @@ export type CharacteristicCreatePayload = {
 export type CharacteristicUpdatePayload = {
   label?: string;
   displayName?: string | null;
+  /** `null` moves the field out of its group. */
+  groupId?: number | null;
   options?: string[];
   sortOrder?: number;
 };

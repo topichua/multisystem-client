@@ -5,6 +5,7 @@ import { observer } from "mobx-react-lite";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
+import { getCharacteristicFullDisplayLabel } from "@/features/characteristics/utils/characteristic-label";
 import type { VariantCustomField } from "@/features/products/model/product-create-api.types";
 import {
   PRODUCTS_LIST_BY_STATUS_DEFAULT,
@@ -28,11 +29,7 @@ function fieldDisplayLabel(
   field: VariantCustomField | undefined,
   fieldId: number,
 ): string {
-  if (!field) {
-    return String(fieldId);
-  }
-  const displayName = field.displayName?.trim();
-  return displayName || field.label;
+  return field ? getCharacteristicFullDisplayLabel(field) : String(fieldId);
 }
 
 function customFieldFilterTagLabel(

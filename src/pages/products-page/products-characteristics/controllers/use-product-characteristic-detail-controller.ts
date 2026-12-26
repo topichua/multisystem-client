@@ -4,14 +4,24 @@ import { useNavigate, useParams } from "react-router";
 
 import { getApiErrorMessage } from "@/api/get-api-error-message";
 import { getProductCharacteristicPath, pagesMap } from "@/app/router/pages-map";
+import {
+  getCharacteristicErrorMessage,
+  getFieldNameTakenMessage,
+} from "@/features/characteristics/api/characteristic-error-message";
 import type {
   CharacteristicBase,
   CharacteristicOption,
   CharacteristicTopTextValue,
 } from "@/features/characteristics/model/characteristic.types";
 import { useCharacteristicsStore } from "@/features/characteristics/model/use-characteristics-store";
+import { isCharacteristicLabelTaken } from "@/features/characteristics/utils/characteristic-label";
 import { useNotification } from "@/shared/components/notification/use-notification";
 
+import {
+  buildCharacteristicSections,
+  flattenCharacteristicSections,
+} from "../characteristic-sections.utils";
+import type { CharacteristicGroupOption } from "../components/characteristic-group-field";
 import {
   CHARACTERISTIC_NAME_MAX_LENGTH,
   CHARACTERISTIC_OPTION_VALUE_MAX_LENGTH,
@@ -229,13 +239,30 @@ export const useProductCharacteristicDetailController = () => {
       return;
     }
 
+    if (
+      isCharacteristicLabelTaken(store.items, {
+        label,
+        groupId: characteristic.group?.id ?? null,
+        excludeId: characteristic.id,
+      })
+    ) {
+      notification.error({
+        title: getFieldNameTakenMessage(t, characteristic.group?.name),
+      });
+      return;
+    }
+
     try {
       await store.updateCharacteristic(characteristic.id, { label });
       notification.success({ title: t("characteristics.updated") });
       cancelRenameCharacteristic();
     } catch (error) {
       notification.error({
-        title: getApiErrorMessage(error, t("characteristics.updateFailed")),
+        title: getCharacteristicErrorMessage(
+          error,
+          t,
+          t("characteristics.updateFailed"),
+        ),
       });
     }
   }, [
@@ -247,6 +274,49 @@ export const useProductCharacteristicDetailController = () => {
     t,
     validateCharacteristicLabel,
   ]);
+
+  const groupOptions = useMemo<CharacteristicGroupOption[]>(() => {
+    if (!characteristic) {
+      return [];
+    }
+
+    return [
+      { id: null, name: t("characteristics.groups.none") },
+      ...store.groups,
+    ].map((group) => ({
+      groupId: group.id,
+      name: group.name,
+      isNameTaken:
+        group.id !== (characteristic.group?.id ?? null) &&
+        isCharacteristicLabelTaken(store.items, {
+          label: characteristic.label,
+          groupId: group.id,
+          excludeId: characteristic.id,
+        }),
+    }));
+  }, [characteristic, store.groups, store.items, t]);
+
+  const handleMoveToGroup = useCallback(
+    async (groupId: number | null) => {
+      if (!characteristic) {
+        return;
+      }
+
+      try {
+        await store.updateCharacteristic(characteristic.id, { groupId });
+        notification.success({ title: t("characteristics.groups.moved") });
+      } catch (error) {
+        notification.error({
+          title: getCharacteristicErrorMessage(
+            error,
+            t,
+            t("characteristics.updateFailed"),
+          ),
+        });
+      }
+    },
+    [characteristic, notification, store, t],
+  );
 
   const handleSaveDisplayName = useCallback(async () => {
     if (!characteristic) {
@@ -398,7 +468,9 @@ export const useProductCharacteristicDetailController = () => {
     }
 
     const nextCharacteristicId = resolveNextCharacteristicIdAfterDelete(
-      store.items,
+      flattenCharacteristicSections(
+        buildCharacteristicSections(store.items, store.groups),
+      ),
       characteristic.id,
     );
 
@@ -598,6 +670,11 @@ export const useProductCharacteristicDetailController = () => {
       value: displayNameValue,
       onChange: setDisplayNameValue,
       onSave: handleSaveDisplayName,
+    },
+    groupEdit: {
+      value: characteristic?.group?.id ?? null,
+      options: groupOptions,
+      onChange: handleMoveToGroup,
     },
     optionCreate: {
       isAdding: isAddingOption,

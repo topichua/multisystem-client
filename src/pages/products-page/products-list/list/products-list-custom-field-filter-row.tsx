@@ -1,15 +1,11 @@
 import { Checkbox, Input, Select, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 
+import { getCharacteristicFullDisplayLabel } from "@/features/characteristics/utils/characteristic-label";
 import type { VariantCustomField } from "@/features/products/model/product-create-api.types";
 import type { ProductsListCustomFieldFilter } from "@/features/products/model/products-list-custom-field-filters";
 
 const { Text } = Typography;
-
-function fieldDisplayLabel(field: VariantCustomField): string {
-  const displayName = field.displayName?.trim();
-  return displayName || field.label;
-}
 
 function activeOptions(field: VariantCustomField) {
   return (field.options ?? []).filter((option) => option.archivedAt == null);
@@ -27,7 +23,7 @@ export const CustomFieldFilterRow = ({
   onChange,
 }: CustomFieldFilterRowProps) => {
   const { t } = useTranslation();
-  const label = fieldDisplayLabel(field);
+  const label = getCharacteristicFullDisplayLabel(field);
   const anyValue = draft?.mode === "all";
 
   if (field.type === "options") {

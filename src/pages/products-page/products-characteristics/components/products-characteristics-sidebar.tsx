@@ -12,25 +12,27 @@ import {
   PaneSectionTitle,
 } from "@/components/layout/pane-frame";
 import { PaneNavSplitLayout } from "@/components/layout/pane-nav-split-layout";
-import type { Characteristic } from "@/features/characteristics/model/characteristic.types";
 
+import type { CharacteristicGroupsController } from "../controllers/use-characteristic-groups-controller";
 import * as S from "../products-characteristics-layout.styled";
 import { CharacteristicLibraryCreateButton } from "./characteristic-library-create-button";
+import { CharacteristicNewGroup } from "./characteristic-new-group";
+import { CharacteristicSections } from "./characteristic-sections";
 
 const { Text } = Typography;
 
 type ProductsCharacteristicsSidebarProps = {
-  characteristics: Characteristic[];
+  groupsController: CharacteristicGroupsController;
   totalCount: number;
   activeCharacteristicId: number | null;
   searchValue: string;
   onSearchChange: (value: string) => void;
-  onCreateClick: () => void;
+  onCreateClick: (groupId?: number) => void;
   onCharacteristicClick: (characteristicId: number) => void;
 };
 
 export const ProductsCharacteristicsSidebar = ({
-  characteristics,
+  groupsController,
   totalCount,
   activeCharacteristicId,
   searchValue,
@@ -52,11 +54,19 @@ export const ProductsCharacteristicsSidebar = ({
             <PaneSectionTitle>{t("characteristics.title")}</PaneSectionTitle>
             <Text type="secondary">
               {t("characteristics.itemsCount", { count: totalCount })}
+              {groupsController.groupsCount > 0 &&
+                ` · ${t("characteristics.groups.count", {
+                  count: groupsController.groupsCount,
+                })}`}
             </Text>
           </div>
 
-          <CharacteristicLibraryCreateButton onCreateClick={onCreateClick} />
+          <CharacteristicLibraryCreateButton
+            onCreateClick={() => onCreateClick()}
+          />
         </Flex>
+
+        <CharacteristicNewGroup controller={groupsController} />
 
         <Input.Search
           allowClear
@@ -68,66 +78,74 @@ export const ProductsCharacteristicsSidebar = ({
 
       <PaneScrollRegion data-qa="layout-products-characteristics-nav-scroll">
         <div data-qa="layout-products-characteristics-nav">
-          {characteristics.length === 0 ? (
+          {groupsController.sections.length === 0 ? (
             <Empty
               image={Empty.PRESENTED_IMAGE_SIMPLE}
               description={emptyDescription}
             />
           ) : (
-            characteristics.map((characteristic) => {
-              const isActive = characteristic.id === activeCharacteristicId;
-              const isArchived = characteristic.archivedAt != null;
-              const optionsCount = characteristic.options?.length ?? 0;
+            <CharacteristicSections
+              controller={groupsController}
+              onAddField={onCreateClick}
+              renderFields={(characteristics) =>
+                characteristics.map((characteristic) => {
+                  const isActive = characteristic.id === activeCharacteristicId;
+                  const isArchived = characteristic.archivedAt != null;
+                  const optionsCount = characteristic.options?.length ?? 0;
 
-              return (
-                <S.CharacteristicNavItem
-                  key={characteristic.id}
-                  type="button"
-                  $active={isActive}
-                  aria-current={isActive ? "page" : undefined}
-                  onClick={() => onCharacteristicClick(characteristic.id)}
-                >
-                  <Flex align="center" gap={12}>
-                    <S.CharacteristicNavTypeBadge $active={isActive}>
-                      {characteristic.type === "options" ? (
-                        <ListChecksIcon size={20} />
-                      ) : (
-                        <TextTIcon size={20} />
-                      )}
-                    </S.CharacteristicNavTypeBadge>
+                  return (
+                    <S.CharacteristicNavItem
+                      key={characteristic.id}
+                      type="button"
+                      $active={isActive}
+                      aria-current={isActive ? "page" : undefined}
+                      onClick={() => onCharacteristicClick(characteristic.id)}
+                    >
+                      <Flex align="center" gap={12}>
+                        <S.CharacteristicNavTypeBadge $active={isActive}>
+                          {characteristic.type === "options" ? (
+                            <ListChecksIcon size={20} />
+                          ) : (
+                            <TextTIcon size={20} />
+                          )}
+                        </S.CharacteristicNavTypeBadge>
 
-                    <Flex vertical flex={1} style={{ minWidth: 0 }}>
-                      <Flex align="center" gap={8} style={{ minWidth: 0 }}>
-                        <Text
-                          strong={!isArchived}
-                          type={isArchived ? "secondary" : undefined}
-                          ellipsis={{ tooltip: characteristic.label }}
-                          style={{ minWidth: 0 }}
-                        >
-                          {characteristic.label}
-                        </Text>
+                        <Flex vertical flex={1} style={{ minWidth: 0 }}>
+                          <Flex align="center" gap={8} style={{ minWidth: 0 }}>
+                            <Text
+                              strong={!isArchived}
+                              type={isArchived ? "secondary" : undefined}
+                              ellipsis={{ tooltip: characteristic.label }}
+                              style={{ minWidth: 0 }}
+                            >
+                              {characteristic.label}
+                            </Text>
 
-                        {isArchived && (
-                          <Tag style={{ marginInlineEnd: 0, flexShrink: 0 }}>
-                            {t("characteristics.archivedBadge")}
-                          </Tag>
-                        )}
+                            {isArchived && (
+                              <Tag
+                                style={{ marginInlineEnd: 0, flexShrink: 0 }}
+                              >
+                                {t("characteristics.archivedBadge")}
+                              </Tag>
+                            )}
+                          </Flex>
+
+                          <Text type="secondary">
+                            {characteristic.type === "options"
+                              ? t("characteristics.optionsCount", {
+                                  count: optionsCount,
+                                })
+                              : t("characteristics.typeText")}
+                          </Text>
+                        </Flex>
+
+                        <CaretRightIcon size={16} />
                       </Flex>
-
-                      <Text type="secondary">
-                        {characteristic.type === "options"
-                          ? t("characteristics.optionsCount", {
-                              count: optionsCount,
-                            })
-                          : t("characteristics.typeText")}
-                      </Text>
-                    </Flex>
-
-                    <CaretRightIcon size={16} />
-                  </Flex>
-                </S.CharacteristicNavItem>
-              );
-            })
+                    </S.CharacteristicNavItem>
+                  );
+                })
+              }
+            />
           )}
         </div>
       </PaneScrollRegion>

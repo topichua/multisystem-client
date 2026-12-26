@@ -51,6 +51,38 @@ export function normalizeCharacteristicOptionValue(value: string): string {
   return value.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
+export type CharacteristicOptionsValue = {
+  items: string[];
+  /** Text that is not added yet; it is saved together with the items. */
+  draft: string;
+};
+
+export const EMPTY_CHARACTERISTIC_OPTIONS: CharacteristicOptionsValue = {
+  items: [],
+  draft: "",
+};
+
+/** Adds comma-separated options from `text`, skipping empty ones and repeats. */
+export function mergeCharacteristicOptions(
+  options: string[],
+  text: string,
+): string[] {
+  const merged = [...options];
+  const seen = new Set(options.map(normalizeCharacteristicOptionValue));
+
+  for (const part of text.split(",")) {
+    const option = part.trim();
+    const normalized = normalizeCharacteristicOptionValue(option);
+
+    if (normalized && !seen.has(normalized)) {
+      seen.add(normalized);
+      merged.push(option);
+    }
+  }
+
+  return merged;
+}
+
 export function hasDuplicateCharacteristicOptionValue(
   values: string[],
   value: string,
@@ -65,16 +97,22 @@ export function hasDuplicateCharacteristicOptionValue(
   );
 }
 
+/** `characteristics` must be in the order the user sees. */
 export function resolveNextCharacteristicIdAfterDelete(
   characteristics: Characteristic[],
   deletedId: number,
 ): number | null {
-  const sorted = sortCharacteristicsByOrder(characteristics);
-  const currentIndex = sorted.findIndex((item) => item.id === deletedId);
+  const currentIndex = characteristics.findIndex(
+    (item) => item.id === deletedId,
+  );
 
   if (currentIndex === -1) {
-    return sorted[0]?.id ?? null;
+    return characteristics[0]?.id ?? null;
   }
 
-  return sorted[currentIndex + 1]?.id ?? sorted[currentIndex - 1]?.id ?? null;
+  return (
+    characteristics[currentIndex + 1]?.id ??
+    characteristics[currentIndex - 1]?.id ??
+    null
+  );
 }

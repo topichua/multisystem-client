@@ -6,6 +6,7 @@ import { useIsMobileViewport } from "@/utils/use-media-query";
 
 import { CharacteristicCreateModal } from "./components/characteristic-create-modal";
 import { ProductsCharacteristicsSidebar } from "./components/products-characteristics-sidebar";
+import type { CharacteristicGroupsController } from "./controllers/use-characteristic-groups-controller";
 import { useProductsCharacteristicsLayoutController } from "./controllers/use-products-characteristics-layout-controller";
 
 export const ProductsCharacteristicsLayout = observer(() => {
@@ -16,7 +17,7 @@ export const ProductsCharacteristicsLayout = observer(() => {
     onCreateClick: controller.openCreate,
     searchValue: controller.searchValue,
     setSearchValue: controller.setSearchValue,
-    visibleCharacteristics: controller.visibleCharacteristics,
+    groupsController: controller.groupsController,
     totalCount: controller.store.items.length,
   } satisfies ProductsCharacteristicsOutletContext;
 
@@ -30,7 +31,7 @@ export const ProductsCharacteristicsLayout = observer(() => {
           customWidth={350}
         >
           <ProductsCharacteristicsSidebar
-            characteristics={controller.visibleCharacteristics}
+            groupsController={controller.groupsController}
             totalCount={controller.store.items.length}
             activeCharacteristicId={controller.activeCharacteristicId}
             searchValue={controller.searchValue}
@@ -46,6 +47,8 @@ export const ProductsCharacteristicsLayout = observer(() => {
 
       <CharacteristicCreateModal
         form={controller.form}
+        characteristics={controller.store.items}
+        groups={controller.store.groups}
         open={controller.createModalOpen}
         confirmLoading={controller.store.saveLoading}
         onCancel={controller.closeCreate}
@@ -56,11 +59,9 @@ export const ProductsCharacteristicsLayout = observer(() => {
 });
 
 export type ProductsCharacteristicsOutletContext = {
-  onCreateClick: () => void;
+  onCreateClick: (groupId?: number) => void;
   searchValue: string;
   setSearchValue: (value: string) => void;
-  visibleCharacteristics: ReturnType<
-    typeof useProductsCharacteristicsLayoutController
-  >["visibleCharacteristics"];
+  groupsController: CharacteristicGroupsController;
   totalCount: number;
 };

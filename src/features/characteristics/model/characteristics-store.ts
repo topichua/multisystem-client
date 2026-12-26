@@ -6,6 +6,7 @@ import type {
   Characteristic,
   CharacteristicCreatePayload,
   CharacteristicDetail,
+  CharacteristicGroup,
   CharacteristicLibraryInstallGroupPayload,
   CharacteristicLibraryInstallGroupResponse,
   CharacteristicLibraryInstallPayload,
@@ -21,6 +22,7 @@ const sortCharacteristics = (items: Characteristic[]): Characteristic[] =>
 
 export class CharacteristicsStore {
   items: Characteristic[] = [];
+  groups: CharacteristicGroup[] = [];
   activeCharacteristic: CharacteristicDetail | null = null;
 
   listLoading = false;
@@ -51,9 +53,13 @@ export class CharacteristicsStore {
     }
 
     try {
-      const result = await characteristicsApi.list();
+      const [result, groupsResult] = await Promise.all([
+        characteristicsApi.list(),
+        characteristicsApi.listGroups(),
+      ]);
       runInAction(() => {
         this.items = sortCharacteristics(result.items ?? []);
+        this.groups = groupsResult.items ?? [];
       });
     } catch (e) {
       runInAction(() => {
@@ -68,6 +74,31 @@ export class CharacteristicsStore {
       }
     }
   };
+
+  loadGroups = async (): Promise<void> => {
+    try {
+      const result = await characteristicsApi.listGroups();
+      runInAction(() => {
+        this.groups = result.items ?? [];
+      });
+    } catch (e) {
+      throwLoadError("Failed to load characteristic groups", e);
+    }
+  };
+
+  createGroup = async (name: string): Promise<CharacteristicGroup> =>
+    this.runGroupMutation(() => characteristicsApi.createGroup({ name }));
+
+  renameGroup = async (
+    groupId: number,
+    name: string,
+  ): Promise<CharacteristicGroup> =>
+    this.runGroupMutation(() =>
+      characteristicsApi.updateGroup(groupId, { name }),
+    );
+
+  deleteGroup = async (groupId: number): Promise<void> =>
+    this.runGroupMutation(() => characteristicsApi.deleteGroup(groupId));
 
   loadCharacteristicById = async (
     id: number,
@@ -332,6 +363,24 @@ export class CharacteristicsStore {
       optionId,
       () => characteristicsApi.unarchiveOption(characteristicId, optionId),
     );
+  };
+
+  private runGroupMutation = async <T>(
+    mutate: () => Promise<T>,
+  ): Promise<T> => {
+    runInAction(() => {
+      this.saveLoading = true;
+    });
+
+    try {
+      const result = await mutate();
+      await this.loadCharacteristics({ silent: true });
+      return result;
+    } finally {
+      runInAction(() => {
+        this.saveLoading = false;
+      });
+    }
   };
 
   private runCharacteristicArchiveMutation = async (

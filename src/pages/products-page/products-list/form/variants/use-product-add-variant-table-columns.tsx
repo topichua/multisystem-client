@@ -33,6 +33,7 @@ import type {
   ProductVariantUiCustomField,
 } from "./product-add-variant.types";
 import {
+  getCharacteristicFieldFullLabel,
   getCharacteristicValueOptions,
   resolveSelectedCharacteristicColumns,
   type SelectedCharacteristicColumn,
@@ -292,7 +293,7 @@ export function useProductAddVariantTableColumns({
     const characteristicColumns = resolveSelectedCharacteristicColumns(
       selectedCharacteristics,
     ).map((column) => ({
-      title: column.fieldLabel,
+      title: getCharacteristicFieldFullLabel(column.field, availableFields),
       key: `characteristic-${column.fieldStableKey}`,
       width: 180,
       render: (_: unknown, record: ProductVariantUi) => {

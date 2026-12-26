@@ -1,6 +1,7 @@
 import type { FormInstance } from "antd";
 import type { Dispatch, SetStateAction } from "react";
 
+import { getCharacteristicFullLabel } from "@/features/characteristics/utils/characteristic-label";
 import type {
   CreateProductCustomFieldType,
   VariantCustomField,
@@ -57,6 +58,24 @@ export function getCharacteristicFieldLabel(
     availableFields.find((availableField) => availableField.id === field.id)
       ?.label ?? String(field.id)
   );
+}
+
+/** Label with the group (`Розмір · Взуття`), to tell apart fields with one name. */
+export function getCharacteristicFieldFullLabel(
+  field: CharacteristicFieldRef,
+  availableFields: readonly VariantCustomField[],
+): string {
+  if (field.kind === "new") {
+    return getCharacteristicFullLabel({
+      label: field.name,
+      group: field.group,
+    });
+  }
+
+  const availableField = availableFields.find((item) => item.id === field.id);
+  return availableField
+    ? getCharacteristicFullLabel(availableField)
+    : String(field.id);
 }
 
 export function getCharacteristicFieldType(

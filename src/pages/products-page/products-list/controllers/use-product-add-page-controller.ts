@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 
 import type { InstagramPostAiExtractionResponse } from "@/features/instagram/model/instagram.types";
+import { useCharacteristicsStore } from "@/features/characteristics/model/use-characteristics-store";
 import type { Category } from "@/features/categories/model/category.types";
 import type { ProductDetails } from "@/features/products/model/product.types";
 import { productsApi } from "@/features/products/api/products-api";
@@ -141,6 +142,7 @@ export const useProductAddPageController =
       handleDeleteVariant,
       showInventoryManagement,
     } = useProductsListController();
+    const characteristicsStore = useCharacteristicsStore();
     const { t } = useTranslation();
     const { productId } = useParams();
     const notification = useNotification();
@@ -249,7 +251,8 @@ export const useProductAddPageController =
 
     useEffect(() => {
       void loadVariantCustomFields();
-    }, [loadVariantCustomFields]);
+      void characteristicsStore.loadGroups();
+    }, [characteristicsStore, loadVariantCustomFields]);
 
     useEffect(() => {
       if (

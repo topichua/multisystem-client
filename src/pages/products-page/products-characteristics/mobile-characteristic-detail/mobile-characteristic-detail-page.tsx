@@ -10,6 +10,7 @@ import { CharacteristicArchiveModal } from "../components/characteristic-archive
 import { CharacteristicDangerZone } from "../components/characteristic-danger-zone";
 import { CharacteristicDetailHeader } from "../components/characteristic-detail-header";
 import { CharacteristicDisplayNameField } from "../components/characteristic-display-name-field";
+import { CharacteristicGroupField } from "../components/characteristic-group-field";
 import { CharacteristicOptionsSection } from "../components/characteristic-options-section";
 import { useProductCharacteristicDetailController } from "../controllers/use-product-characteristic-detail-controller";
 import { CharacteristicTextValuesSection } from "../product-characteristic-detail-view";
@@ -121,6 +122,13 @@ const MobileCharacteristicDetailContent = observer(() => {
             saveLoading={controller.saveLoading}
             labelEdit={controller.characteristicLabelEdit}
             editDataQa={`products-mobile-characteristic-edit-${characteristic.id}`}
+          />
+
+          <CharacteristicGroupField
+            value={controller.groupEdit.value}
+            options={controller.groupEdit.options}
+            loading={controller.saveLoading}
+            onChange={(groupId) => void controller.groupEdit.onChange(groupId)}
           />
 
           <CharacteristicDisplayNameField

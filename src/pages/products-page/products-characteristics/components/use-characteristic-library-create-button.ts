@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState, type Key } from "react";
 import { useTranslation } from "react-i18next";
 
-import { getApiErrorMessage } from "@/api/get-api-error-message";
+import { getCharacteristicErrorMessage } from "@/features/characteristics/api/characteristic-error-message";
 import { characteristicsApi } from "@/features/characteristics/api/characteristics-api";
 import type {
   CharacteristicLibraryInstallPayload,
@@ -77,8 +77,9 @@ export const useCharacteristicLibraryCreateButton = () => {
         });
       } catch (error) {
         notification.error({
-          title: getApiErrorMessage(
+          title: getCharacteristicErrorMessage(
             error,
+            t,
             t("characteristics.library.installFailed"),
           ),
         });
@@ -114,8 +115,9 @@ export const useCharacteristicLibraryCreateButton = () => {
         }
       } catch (error) {
         notification.error({
-          title: getApiErrorMessage(
+          title: getCharacteristicErrorMessage(
             error,
+            t,
             t("characteristics.library.installFailed"),
           ),
         });

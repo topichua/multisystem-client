@@ -14,6 +14,8 @@ import { getProductCharacteristicPath, pagesMap } from "@/app/router/pages-map";
 import { CenteredSpinner } from "@/components/loading/centered-spinner";
 import { useCharacteristicsStore } from "@/features/characteristics/model/use-characteristics-store";
 
+import { CharacteristicNewGroup } from "../components/characteristic-new-group";
+import { CharacteristicSections } from "../components/characteristic-sections";
 import type { ProductsCharacteristicsOutletContext } from "../products-characteristics-layout";
 import * as S from "./mobile-characteristics-list-page.styled";
 
@@ -25,7 +27,7 @@ export const MobileCharacteristicsListPage = observer(() => {
     onCreateClick,
     searchValue,
     setSearchValue,
-    visibleCharacteristics,
+    groupsController,
     totalCount,
   } = useOutletContext<ProductsCharacteristicsOutletContext>();
 
@@ -50,6 +52,10 @@ export const MobileCharacteristicsListPage = observer(() => {
               <S.PageTitle level={3}>{t("characteristics.title")}</S.PageTitle>
               <S.PageSubtitle>
                 {t("characteristics.itemsCount", { count: totalCount })}
+                {groupsController.groupsCount > 0 &&
+                  ` · ${t("characteristics.groups.count", {
+                    count: groupsController.groupsCount,
+                  })}`}
               </S.PageSubtitle>
             </S.TitleCopy>
           </S.TitleRow>
@@ -58,13 +64,15 @@ export const MobileCharacteristicsListPage = observer(() => {
             icon={<PlusIcon />}
             aria-label={t("characteristics.mobile.createCharacteristicAria")}
             data-qa="products-mobile-characteristics-create"
-            onClick={onCreateClick}
+            onClick={() => onCreateClick()}
           >
             <S.CreateButtonLabel>
               {t("characteristics.createCharacteristic")}
             </S.CreateButtonLabel>
           </S.CreateButton>
         </S.HeaderTopRow>
+
+        <CharacteristicNewGroup controller={groupsController} />
 
         <S.SearchInput
           allowClear
@@ -80,7 +88,7 @@ export const MobileCharacteristicsListPage = observer(() => {
         <S.StateContainer>
           <CenteredSpinner minHeight={160} />
         </S.StateContainer>
-      ) : visibleCharacteristics.length === 0 ? (
+      ) : groupsController.sections.length === 0 ? (
         <S.StateContainer>
           <Empty
             image={Empty.PRESENTED_IMAGE_SIMPLE}
@@ -88,55 +96,70 @@ export const MobileCharacteristicsListPage = observer(() => {
           />
         </S.StateContainer>
       ) : (
-        <S.ListCard>
-          {visibleCharacteristics.map((characteristic) => {
-            const isArchived = characteristic.archivedAt != null;
-            const optionsCount = characteristic.options?.length ?? 0;
-            const metaLabel =
-              characteristic.type === "options"
-                ? t("characteristics.optionsCount", { count: optionsCount })
-                : t("characteristics.typeText");
+        <div>
+          <CharacteristicSections
+            touch
+            controller={groupsController}
+            onAddField={onCreateClick}
+            renderFields={(characteristics) => (
+              <S.ListCard>
+                {characteristics.map((characteristic) => {
+                  const isArchived = characteristic.archivedAt != null;
+                  const optionsCount = characteristic.options?.length ?? 0;
+                  const metaLabel =
+                    characteristic.type === "options"
+                      ? t("characteristics.optionsCount", {
+                          count: optionsCount,
+                        })
+                      : t("characteristics.typeText");
 
-            return (
-              <S.CharacteristicItemButton
-                key={characteristic.id}
-                type="text"
-                block
-                data-qa={`products-mobile-characteristic-item-${characteristic.id}`}
-                aria-label={characteristic.label}
-                onClick={() =>
-                  navigate(getProductCharacteristicPath(characteristic.id))
-                }
-              >
-                <S.ItemContent align="center" gap={12}>
-                  <S.IconTile aria-hidden="true">
-                    {characteristic.type === "options" ? (
-                      <ListChecksIcon />
-                    ) : (
-                      <TextTIcon />
-                    )}
-                  </S.IconTile>
-                  <S.ItemCopy vertical gap={2}>
-                    <Flex align="center" gap={8} style={{ minWidth: 0 }}>
-                      <S.ItemTitle $archived={isArchived}>
-                        {characteristic.label}
-                      </S.ItemTitle>
-                      {isArchived && (
-                        <Tag style={{ marginInlineEnd: 0, flexShrink: 0 }}>
-                          {t("characteristics.archivedBadge")}
-                        </Tag>
-                      )}
-                    </Flex>
-                    <S.ItemMeta>{metaLabel}</S.ItemMeta>
-                  </S.ItemCopy>
-                  <S.Caret aria-hidden="true">
-                    <CaretRightIcon size={18} />
-                  </S.Caret>
-                </S.ItemContent>
-              </S.CharacteristicItemButton>
-            );
-          })}
-        </S.ListCard>
+                  return (
+                    <S.CharacteristicItemButton
+                      key={characteristic.id}
+                      type="text"
+                      block
+                      data-qa={`products-mobile-characteristic-item-${characteristic.id}`}
+                      aria-label={characteristic.label}
+                      onClick={() =>
+                        navigate(
+                          getProductCharacteristicPath(characteristic.id),
+                        )
+                      }
+                    >
+                      <S.ItemContent align="center" gap={12}>
+                        <S.IconTile aria-hidden="true">
+                          {characteristic.type === "options" ? (
+                            <ListChecksIcon />
+                          ) : (
+                            <TextTIcon />
+                          )}
+                        </S.IconTile>
+                        <S.ItemCopy vertical gap={2}>
+                          <Flex align="center" gap={8} style={{ minWidth: 0 }}>
+                            <S.ItemTitle $archived={isArchived}>
+                              {characteristic.label}
+                            </S.ItemTitle>
+                            {isArchived && (
+                              <Tag
+                                style={{ marginInlineEnd: 0, flexShrink: 0 }}
+                              >
+                                {t("characteristics.archivedBadge")}
+                              </Tag>
+                            )}
+                          </Flex>
+                          <S.ItemMeta>{metaLabel}</S.ItemMeta>
+                        </S.ItemCopy>
+                        <S.Caret aria-hidden="true">
+                          <CaretRightIcon size={18} />
+                        </S.Caret>
+                      </S.ItemContent>
+                    </S.CharacteristicItemButton>
+                  );
+                })}
+              </S.ListCard>
+            )}
+          />
+        </div>
       )}
     </S.Root>
   );

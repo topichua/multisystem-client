@@ -1,4 +1,5 @@
 import type { ProductStatus } from "@/features/products/model/product.types";
+import type { CharacteristicGroupRef } from "@/features/characteristics/model/characteristic.types";
 import type { CreateProductCustomFieldType } from "@/features/products/model/product-create-api.types";
 
 export type UploadedProductMedia = {
@@ -24,6 +25,8 @@ export type NewCharacteristicFieldRef = {
   clientKey: string;
   name: string;
   type: CreateProductCustomFieldType;
+  /** Empty — the field is created without a group. */
+  group?: CharacteristicGroupRef;
 };
 
 export type CharacteristicFieldRef =

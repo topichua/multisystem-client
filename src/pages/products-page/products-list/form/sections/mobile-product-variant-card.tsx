@@ -29,6 +29,7 @@ import {
 import type { SelectedCharacteristic } from "../variants/generate-product-variants";
 import type { ProductVariantUi } from "../variants/product-add-variant.types";
 import {
+  getCharacteristicFieldFullLabel,
   getCharacteristicValueOptions,
   resolveSelectedCharacteristicColumns,
 } from "../variants/product-add-variant.utils";
@@ -228,6 +229,10 @@ export function MobileProductVariantCard({
           const field = availableFields.find(
             (item) => item.id === column.fieldId,
           );
+          const fullLabel = getCharacteristicFieldFullLabel(
+            column.field,
+            availableFields,
+          );
           const isOptionsField =
             column.fieldType === "OPTION" || field?.type === "options";
           const options = getCharacteristicValueOptions(
@@ -238,7 +243,7 @@ export function MobileProductVariantCard({
           if (variant.source === "manual") {
             return (
               <FieldBlock key={column.fieldStableKey}>
-                <FieldLabel>{column.fieldLabel}</FieldLabel>
+                <FieldLabel>{fullLabel}</FieldLabel>
                 {isOptionsField && options.length > 0 ? (
                   <Select
                     value={currentValue || undefined}
@@ -280,7 +285,7 @@ export function MobileProductVariantCard({
 
           return (
             <FieldBlock key={column.fieldStableKey}>
-              <FieldLabel>{column.fieldLabel}</FieldLabel>
+              <FieldLabel>{fullLabel}</FieldLabel>
               <Flex align="center" gap={8}>
                 {swatchColor && (
                   <ColorSwatch $color={swatchColor} aria-hidden />

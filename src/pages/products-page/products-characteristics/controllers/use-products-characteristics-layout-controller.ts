@@ -3,29 +3,45 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { matchPath, useLocation, useNavigate } from "react-router";
 
-import { getApiErrorMessage } from "@/api/get-api-error-message";
+import { getApiErrorCode } from "@/api/get-api-error-code";
 import { getProductCharacteristicPath, pagesMap } from "@/app/router/pages-map";
+import {
+  CHARACTERISTIC_ERROR_CODES,
+  getCharacteristicErrorMessage,
+} from "@/features/characteristics/api/characteristic-error-message";
 import type { CharacteristicFieldType } from "@/features/characteristics/model/characteristic.types";
 import { useCharacteristicsStore } from "@/features/characteristics/model/use-characteristics-store";
 import { useIsMobileViewport } from "@/utils/use-media-query";
 import { useNotification } from "@/shared/components/notification/use-notification";
 
 import {
+  type CharacteristicOptionsValue,
+  EMPTY_CHARACTERISTIC_OPTIONS,
   buildUniqueCharacteristicKey,
   getNextCharacteristicSortOrder,
-  sortCharacteristicsByOrder,
+  mergeCharacteristicOptions,
 } from "../products-characteristics.utils";
+import { useCharacteristicGroupsController } from "./use-characteristic-groups-controller";
+
+/** An existing group id, no group, or a group to create together with the field. */
+export type CharacteristicGroupChoice = number | "none" | "new";
 
 export type CharacteristicCreateFormValues = {
   label: string;
+  groupChoice: CharacteristicGroupChoice;
+  newGroupName?: string;
   displayName?: string;
   type: CharacteristicFieldType;
+  options?: CharacteristicOptionsValue;
 };
 
 export const defaultCreateValues: CharacteristicCreateFormValues = {
   label: "",
+  groupChoice: "none",
+  newGroupName: "",
   displayName: "",
   type: "options",
+  options: EMPTY_CHARACTERISTIC_OPTIONS,
 };
 
 export const useProductsCharacteristicsLayoutController = () => {
@@ -38,6 +54,8 @@ export const useProductsCharacteristicsLayoutController = () => {
   const [form] = Form.useForm<CharacteristicCreateFormValues>();
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
+  const groupsController = useCharacteristicGroupsController(searchValue);
+  const { expandGroup } = groupsController;
 
   useEffect(() => {
     void store.loadCharacteristics();
@@ -58,29 +76,16 @@ export const useProductsCharacteristicsLayoutController = () => {
     return Number.isFinite(parsedId) ? parsedId : null;
   }, [location.pathname]);
 
-  const sortedCharacteristics = useMemo(
-    () => sortCharacteristicsByOrder(store.items),
-    [store.items],
+  const openCreate = useCallback(
+    (groupId?: number) => {
+      form.setFieldsValue({
+        ...defaultCreateValues,
+        groupChoice: groupId ?? "none",
+      });
+      setCreateModalOpen(true);
+    },
+    [form],
   );
-
-  const visibleCharacteristics = useMemo(() => {
-    const normalizedSearch = searchValue.trim().toLowerCase();
-
-    if (!normalizedSearch) {
-      return sortedCharacteristics;
-    }
-
-    return sortedCharacteristics.filter((characteristic) =>
-      `${characteristic.label} ${characteristic.key}`
-        .toLowerCase()
-        .includes(normalizedSearch),
-    );
-  }, [searchValue, sortedCharacteristics]);
-
-  const openCreate = useCallback(() => {
-    form.setFieldsValue(defaultCreateValues);
-    setCreateModalOpen(true);
-  }, [form]);
 
   const closeCreate = useCallback(() => {
     setCreateModalOpen(false);
@@ -100,28 +105,73 @@ export const useProductsCharacteristicsLayoutController = () => {
     const displayName = values.displayName?.trim();
 
     try {
+      let groupId =
+        typeof values.groupChoice === "number" ? values.groupChoice : null;
+
+      if (values.groupChoice === "new") {
+        const group = await store.createGroup(
+          values.newGroupName?.trim() ?? "",
+        );
+        groupId = group.id;
+        // If the field itself fails to save, a retry must reuse this group.
+        form.setFieldsValue({ groupChoice: group.id });
+      }
+
       const createdCharacteristic = await store.createCharacteristic({
         key: buildUniqueCharacteristicKey(label, store.items),
         label,
         ...(displayName ? { displayName } : {}),
         type: values.type,
-        options: values.type === "options" ? [] : undefined,
+        groupId,
+        options:
+          values.type === "options"
+            ? mergeCharacteristicOptions(
+                values.options?.items ?? [],
+                values.options?.draft ?? "",
+              )
+            : undefined,
         sortOrder: getNextCharacteristicSortOrder(store.items),
       });
 
       notification.success({ title: t("characteristics.createSuccess") });
       closeCreate();
 
+      if (groupId != null) {
+        expandGroup(groupId);
+      }
+
       if (!isMobileViewport) {
         navigate(getProductCharacteristicPath(createdCharacteristic.id));
       }
     } catch (error) {
-      notification.error({
-        title: getApiErrorMessage(error, t("characteristics.createFailed")),
-      });
+      const message = getCharacteristicErrorMessage(
+        error,
+        t,
+        t("characteristics.createFailed"),
+      );
+      const invalidField = {
+        [CHARACTERISTIC_ERROR_CODES.fieldNameTaken]: "label" as const,
+        [CHARACTERISTIC_ERROR_CODES.groupNameTaken]: "newGroupName" as const,
+      }[getApiErrorCode(error) ?? ""];
+
+      if (invalidField) {
+        form.setFields([{ name: invalidField, errors: [message] }]);
+      } else {
+        notification.error({ title: message });
+      }
+
       return Promise.reject();
     }
-  }, [closeCreate, form, isMobileViewport, notification, navigate, store, t]);
+  }, [
+    closeCreate,
+    expandGroup,
+    form,
+    isMobileViewport,
+    notification,
+    navigate,
+    store,
+    t,
+  ]);
 
   const navigateToCharacteristic = useCallback(
     (characteristicId: number) => {
@@ -136,7 +186,7 @@ export const useProductsCharacteristicsLayoutController = () => {
     createModalOpen,
     searchValue,
     activeCharacteristicId,
-    visibleCharacteristics,
+    groupsController,
     openCreate,
     closeCreate,
     setSearchValue,

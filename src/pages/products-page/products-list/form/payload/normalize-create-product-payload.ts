@@ -84,6 +84,7 @@ function normalizeVariantCustomField(
       field: {
         name: field.field.name.trim(),
         type: field.field.type,
+        ...(field.field.group ? { groupId: field.field.group.id } : {}),
       },
       value,
       order,
@@ -129,6 +130,7 @@ function normalizeUpdateVariantCustomField(
       field: {
         name: field.field.name.trim(),
         type: field.field.type,
+        ...(field.field.group ? { groupId: field.field.group.id } : {}),
       },
       value,
       order,
@@ -156,6 +158,7 @@ export function normalizeCustomFieldRef(
   return {
     name: field.name.trim(),
     type: field.type,
+    ...(field.group ? { groupId: field.group.id } : {}),
   };
 }
 
@@ -256,6 +259,7 @@ function normalizeSingleCharacteristicCustomField(
     field: {
       name: item.field.name.trim(),
       type: item.field.type,
+      ...(item.field.group ? { groupId: item.field.group.id } : {}),
     },
     value: item.value,
     order: item.order,
@@ -277,6 +281,7 @@ function normalizeUpdateSingleCharacteristicCustomField(
     field: {
       name: item.field.name.trim(),
       type: item.field.type,
+      ...(item.field.group ? { groupId: item.field.group.id } : {}),
     },
     value: item.value,
     order: item.order,
