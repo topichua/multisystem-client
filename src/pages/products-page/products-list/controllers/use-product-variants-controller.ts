@@ -12,7 +12,10 @@ import type {
   ProductAddSingleCharacteristicRow,
 } from "../form/product-form.types";
 import { generateProductVariantsFromCharacteristics } from "../form/variants/generate-product-variants";
-import type { ProductVariantUi } from "../form/variants/product-add-variant.types";
+import type {
+  ProductVariantUi,
+  CharacteristicValueOption,
+} from "../form/variants/product-add-variant.types";
 import {
   EMPTY_PRODUCT_OPTION_BASELINE,
   isProductOptionBaselineActiveForProduct,
@@ -252,7 +255,7 @@ export function useProductVariantsController({
   ]);
 
   const getCharacteristicValueOptions = useCallback(
-    (attributeId?: number): Array<{ value: string; label: string }> =>
+    (attributeId?: number): CharacteristicValueOption[] =>
       buildCharacteristicValueOptions(attributeId, variantCustomFields),
     [variantCustomFields],
   );

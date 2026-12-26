@@ -20,6 +20,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 
+import { CharacteristicOptionLabel } from "@/features/characteristics/components/characteristic-option-label";
 import type { VariantCustomField } from "@/features/products/model/product-create-api.types";
 import { useWorkspaceSettingsStore } from "@/features/workspace-settings/model/use-workspace-settings-store";
 import {
@@ -34,30 +35,17 @@ import type {
 } from "./product-add-variant.types";
 import {
   getCharacteristicFieldFullLabel,
+  getCharacteristicValueHex,
   getCharacteristicValueOptions,
   resolveSelectedCharacteristicColumns,
   type SelectedCharacteristicColumn,
 } from "./product-add-variant.utils";
-import {
-  isColorLikeCharacteristicField,
-  resolveCharacteristicDisplayColor,
-} from "./variant-characteristic-display";
-
 const { Text } = Typography;
 
 const CURRENCY_SYMBOLS: Record<string, string> = {
   UAH: "₴",
   USD: "$",
 };
-
-const ColorSwatch = styled.span<{ $color: string }>`
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  background-color: ${(props) => props.$color};
-  border: 1px solid ${(props) => props.theme.colors.functional.border.split};
-`;
 
 const PurchasePriceCell = styled.div`
   display: flex;
@@ -150,6 +138,7 @@ function getCustomFieldStableKey(field: ProductVariantUiCustomField): string {
 function renderGeneratedCharacteristicValue(
   column: SelectedCharacteristicColumn,
   record: ProductVariantUi,
+  availableFields: VariantCustomField[],
 ) {
   const value =
     record.customFields.find(
@@ -157,22 +146,13 @@ function renderGeneratedCharacteristicValue(
     )?.value ?? "";
   const displayValue = value.trim() ? value : "—";
 
-  if (
-    !isColorLikeCharacteristicField({
-      key: column.fieldKey,
-      label: column.fieldLabel,
-    })
-  ) {
-    return <Text>{displayValue}</Text>;
-  }
-
-  const swatchColor = resolveCharacteristicDisplayColor(value);
-
   return (
-    <Flex align="center" gap={8}>
-      {swatchColor && <ColorSwatch $color={swatchColor} aria-hidden />}
-      <Text>{displayValue}</Text>
-    </Flex>
+    <Text>
+      <CharacteristicOptionLabel
+        label={displayValue}
+        hex={getCharacteristicValueHex(column.fieldId, value, availableFields)}
+      />
+    </Text>
   );
 }
 
@@ -216,6 +196,19 @@ function renderManualCharacteristicCell({
         value={currentValue || undefined}
         placeholder={texts.selectValue}
         options={options}
+        optionRender={({ data }) => (
+          <CharacteristicOptionLabel label={data.label} hex={data.hex} />
+        )}
+        labelRender={({ value, label }) => (
+          <CharacteristicOptionLabel
+            label={String(label ?? value)}
+            hex={getCharacteristicValueHex(
+              column.fieldId,
+              String(value),
+              availableFields,
+            )}
+          />
+        )}
         style={{ width: "100%" }}
         onChange={(value) =>
           onUpdateCustomField(record.key, column.fieldStableKey, value)
@@ -310,7 +303,11 @@ export function useProductAddVariantTableColumns({
           });
         }
 
-        return renderGeneratedCharacteristicValue(column, record);
+        return renderGeneratedCharacteristicValue(
+          column,
+          record,
+          availableFields,
+        );
       },
     }));
 

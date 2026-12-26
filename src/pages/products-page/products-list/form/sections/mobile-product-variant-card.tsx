@@ -19,6 +19,7 @@ import {
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 
+import { CharacteristicOptionLabel } from "@/features/characteristics/components/characteristic-option-label";
 import type { VariantCustomField } from "@/features/products/model/product-create-api.types";
 import {
   getProductVariantTitle,
@@ -30,6 +31,7 @@ import type { SelectedCharacteristic } from "../variants/generate-product-varian
 import type { ProductVariantUi } from "../variants/product-add-variant.types";
 import {
   getCharacteristicFieldFullLabel,
+  getCharacteristicValueHex,
   getCharacteristicValueOptions,
   resolveSelectedCharacteristicColumns,
 } from "../variants/product-add-variant.utils";
@@ -38,21 +40,7 @@ import {
   PRODUCT_VARIANT_ANCHOR_ATTR,
   PRODUCT_VARIANT_SCROLL_HIGHLIGHT_CLASS,
 } from "../variants/scroll-to-product-variant";
-import {
-  isColorLikeCharacteristicField,
-  resolveCharacteristicDisplayColor,
-} from "../variants/variant-characteristic-display";
-
 const { Text } = Typography;
-
-const ColorSwatch = styled.span<{ $color: string }>`
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  background-color: ${(props) => props.$color};
-  border: 1px solid ${(props) => props.theme.colors.functional.border.split};
-`;
 
 const VariantImageThumb = styled.img`
   width: 48px;
@@ -249,6 +237,22 @@ export function MobileProductVariantCard({
                     value={currentValue || undefined}
                     placeholder={t("products.characteristics.selectValue")}
                     options={options}
+                    optionRender={({ data }) => (
+                      <CharacteristicOptionLabel
+                        label={data.label}
+                        hex={data.hex}
+                      />
+                    )}
+                    labelRender={({ value, label }) => (
+                      <CharacteristicOptionLabel
+                        label={String(label ?? value)}
+                        hex={getCharacteristicValueHex(
+                          column.fieldId,
+                          String(value),
+                          availableFields,
+                        )}
+                      />
+                    )}
                     style={{ width: "100%" }}
                     onChange={(value) =>
                       onUpdateManualVariantCustomField(
@@ -276,22 +280,19 @@ export function MobileProductVariantCard({
           }
 
           const displayValue = currentValue.trim() ? currentValue : "—";
-          const swatchColor = isColorLikeCharacteristicField({
-            key: column.fieldKey,
-            label: column.fieldLabel,
-          })
-            ? resolveCharacteristicDisplayColor(currentValue)
-            : null;
-
           return (
             <FieldBlock key={column.fieldStableKey}>
               <FieldLabel>{fullLabel}</FieldLabel>
-              <Flex align="center" gap={8}>
-                {swatchColor && (
-                  <ColorSwatch $color={swatchColor} aria-hidden />
-                )}
-                <Text>{displayValue}</Text>
-              </Flex>
+              <Text>
+                <CharacteristicOptionLabel
+                  label={displayValue}
+                  hex={getCharacteristicValueHex(
+                    column.fieldId,
+                    currentValue,
+                    availableFields,
+                  )}
+                />
+              </Text>
             </FieldBlock>
           );
         })}

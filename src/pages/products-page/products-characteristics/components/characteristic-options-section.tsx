@@ -24,6 +24,7 @@ import {
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { CharacteristicOptionLabel } from "@/features/characteristics/components/characteristic-option-label";
 import type { CharacteristicOption } from "@/features/characteristics/model/characteristic.types";
 import { useIsMobileViewport } from "@/utils/use-media-query";
 
@@ -388,7 +389,7 @@ const CharacteristicOptionListItem = ({
             type={isArchived ? "secondary" : undefined}
             ellipsis={{ tooltip: option.label }}
           >
-            {option.label}
+            <CharacteristicOptionLabel label={option.label} hex={option.hex} />
           </Text>
 
           {isArchived && (

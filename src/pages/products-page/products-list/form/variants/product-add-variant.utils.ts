@@ -13,6 +13,7 @@ import type { SelectedCharacteristic } from "./generate-product-variants";
 import type { ProductStatus } from "@/features/products/model/product.types";
 import type {
   CharacteristicFieldRef,
+  CharacteristicValueOption,
   ProductAddVariantFormValues,
   ProductVariantUi,
   VariantMediaItem,
@@ -397,10 +398,26 @@ export function sortVariantCustomFields<T extends { sortOrder: number }>(
   return [...fields].sort((left, right) => left.sortOrder - right.sortOrder);
 }
 
+/** Color of a selected value; archived options count too. */
+export function getCharacteristicValueHex(
+  attributeId: number | undefined,
+  value: string,
+  availableFields: readonly VariantCustomField[],
+): string | null {
+  const normalized = normalizeCharacteristicName(value);
+  const field = availableFields.find((item) => item.id === attributeId);
+
+  return (
+    field?.options?.find(
+      (option) => normalizeCharacteristicName(option.label) === normalized,
+    )?.hex ?? null
+  );
+}
+
 export function getCharacteristicValueOptions(
   attributeId: number | undefined,
   availableFields: readonly VariantCustomField[],
-): Array<{ value: string; label: string }> {
+): CharacteristicValueOption[] {
   if (attributeId == null || !Number.isFinite(attributeId)) {
     return [];
   }
@@ -420,7 +437,7 @@ export function getCharacteristicValueOptions(
       return [];
     }
 
-    return [{ value: label, label }];
+    return [{ value: label, label, hex: option.hex }];
   });
 }
 

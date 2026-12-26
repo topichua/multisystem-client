@@ -1,6 +1,7 @@
 import { Checkbox, Input, Select, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 
+import { CharacteristicOptionLabel } from "@/features/characteristics/components/characteristic-option-label";
 import { getCharacteristicFullDisplayLabel } from "@/features/characteristics/utils/characteristic-label";
 import type { VariantCustomField } from "@/features/products/model/product-create-api.types";
 import type { ProductsListCustomFieldFilter } from "@/features/products/model/products-list-custom-field-filters";
@@ -59,7 +60,17 @@ export const CustomFieldFilterRow = ({
           options={options.map((option) => ({
             value: option.id,
             label: option.label,
+            hex: option.hex,
           }))}
+          optionRender={({ data }) => (
+            <CharacteristicOptionLabel label={data.label} hex={data.hex} />
+          )}
+          labelRender={({ value, label }) => (
+            <CharacteristicOptionLabel
+              label={String(label ?? value)}
+              hex={options.find((option) => option.id === value)?.hex}
+            />
+          )}
           onChange={(ids: number[]) => {
             if (ids.length === 0) {
               onChange(null);

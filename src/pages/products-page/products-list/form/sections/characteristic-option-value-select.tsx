@@ -1,9 +1,12 @@
 import { PlusIcon } from "@phosphor-icons/react";
 import { Flex, Select, Tag, Tooltip, Typography } from "antd";
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import styled from "styled-components";
 
+import { CharacteristicOptionLabel } from "@/features/characteristics/components/characteristic-option-label";
+
+import type { CharacteristicValueOption } from "../variants/product-add-variant.types";
 import {
   mergeLockedOptionValues,
   normalizeCharacteristicOptionValue,
@@ -40,7 +43,7 @@ type CharacteristicOptionValueSelectProps = {
   value?: string[];
   placeholder: string;
   disabled: boolean;
-  options: Array<{ value: string; label: string }>;
+  options: CharacteristicValueOption[];
   maxCount?: number;
   lockedValues?: readonly string[];
   lockedValueTooltip?: string;
@@ -51,7 +54,7 @@ type SingleCharacteristicOptionValueSelectProps = {
   value?: string;
   placeholder: string;
   disabled: boolean;
-  options: Array<{ value: string; label: string }>;
+  options: CharacteristicValueOption[];
   onChange?: (value: string | undefined) => void;
 };
 
@@ -96,6 +99,30 @@ export function CharacteristicOptionValueSelect({
       ),
     [normalizedSearch, options],
   );
+  const hexByValue = useMemo(
+    () =>
+      new Map(
+        options.map((option) => [
+          normalizeCharacteristicOptionValue(option.value),
+          option.hex,
+        ]),
+      ),
+    [options],
+  );
+  const renderValue = ({
+    label,
+    value: optionValue,
+  }: {
+    label?: ReactNode;
+    value?: string | number;
+  }) => (
+    <CharacteristicOptionLabel
+      label={String(label ?? optionValue ?? "")}
+      hex={hexByValue.get(
+        normalizeCharacteristicOptionValue(String(optionValue ?? "")),
+      )}
+    />
+  );
   const hasSelectedValue = selectedValues.some(
     (selectedValue) =>
       normalizeCharacteristicOptionValue(selectedValue) === normalizedSearch,
@@ -132,6 +159,8 @@ export function CharacteristicOptionValueSelect({
       placeholder={placeholder}
       disabled={disabled}
       options={options}
+      optionRender={renderValue}
+      labelRender={renderValue}
       maxCount={maxCount}
       tokenSeparators={[","]}
       notFoundContent={canAdd ? null : undefined}

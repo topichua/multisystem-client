@@ -8,7 +8,10 @@ import { Button, Card, Flex, Form, Input, Tooltip } from "antd";
 import { useTranslation } from "react-i18next";
 
 import type { VariantCustomField } from "@/features/products/model/product-create-api.types";
-import type { CharacteristicFieldRef } from "../variants/product-add-variant.types";
+import type {
+  CharacteristicFieldRef,
+  CharacteristicValueOption,
+} from "../variants/product-add-variant.types";
 import {
   getCharacteristicFieldType,
   normalizeCharacteristicName,
@@ -41,7 +44,7 @@ type ProductCharacteristicsBuilderProps = {
   optionEditRestrictionsActive: boolean;
   getCharacteristicValueOptions: (
     attributeId?: number,
-  ) => Array<{ value: string; label: string }>;
+  ) => CharacteristicValueOption[];
   isMobile?: boolean;
 };
 

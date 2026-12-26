@@ -3,7 +3,10 @@ import type { ColumnsType } from "antd/es/table";
 import { useTranslation } from "react-i18next";
 import type { VariantCustomField } from "@/features/products/model/product-create-api.types";
 import type { SelectedCharacteristic } from "../variants/generate-product-variants";
-import type { ProductVariantUi } from "../variants/product-add-variant.types";
+import type {
+  ProductVariantUi,
+  CharacteristicValueOption,
+} from "../variants/product-add-variant.types";
 import type { ProductOptionCharacteristicsBaseline } from "../variants/product-option-baseline";
 import { useFocusProductVariantFromNavigation } from "../variants/use-focus-product-variant-from-navigation";
 import {
@@ -25,7 +28,7 @@ export type ProductVariantsSectionProps = {
   optionEditRestrictionsActive: boolean;
   getCharacteristicValueOptions: (
     attributeId?: number,
-  ) => Array<{ value: string; label: string }>;
+  ) => CharacteristicValueOption[];
   onAddManualVariant: () => void;
   selectedCharacteristics: SelectedCharacteristic[];
   onManageVariantImages: (variant: ProductVariantUi) => void;

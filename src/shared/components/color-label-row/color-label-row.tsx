@@ -5,6 +5,7 @@ const Row = styled.span`
   align-items: center;
   gap: 8px;
   min-width: 0;
+  vertical-align: bottom;
 `;
 
 const Swatch = styled.span<{
@@ -18,7 +19,8 @@ const Swatch = styled.span<{
   border-radius: ${({ $shape, $size }) =>
     $shape === "circle" ? "50%" : $size > 12 ? "4px" : "2px"};
   background: ${({ $color }) => $color};
-  border: 1px solid rgba(0, 0, 0, 0.12);
+  /* Follows the text color, so white and black stay visible in both themes. */
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
   flex-shrink: 0;
 `;
 

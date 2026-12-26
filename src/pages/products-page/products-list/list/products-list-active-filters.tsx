@@ -2,9 +2,10 @@ import { Button, Flex, Typography } from "antd";
 import { Tag } from "@/components/tag/tag";
 import type { TFunction } from "i18next";
 import { observer } from "mobx-react-lite";
-import { useMemo } from "react";
+import { Fragment, type ReactNode, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
+import { CharacteristicOptionLabel } from "@/features/characteristics/components/characteristic-option-label";
 import { getCharacteristicFullDisplayLabel } from "@/features/characteristics/utils/characteristic-label";
 import type { VariantCustomField } from "@/features/products/model/product-create-api.types";
 import {
@@ -36,7 +37,7 @@ function customFieldFilterTagLabel(
   t: TFunction,
   filter: ProductsListCustomFieldFilter,
   fieldById: Map<number, VariantCustomField>,
-): string {
+): ReactNode {
   const field = fieldById.get(filter.fieldId);
   const name = fieldDisplayLabel(field, filter.fieldId);
 
@@ -51,19 +52,31 @@ function customFieldFilterTagLabel(
     });
   }
 
-  const optionLabelById = new Map(
-    (field?.options ?? []).map((option) => [option.id, option.label]),
-  );
-  const optionLabels = filter.optionIds.map(
-    (id) =>
-      optionLabelById.get(id) ??
-      t("products.listFilters.tagFieldOptionFallback", { id }),
+  const optionById = new Map(
+    (field?.options ?? []).map((option) => [option.id, option]),
   );
 
-  return t("products.listFilters.tagFieldOptions", {
-    name,
-    values: optionLabels.join(", "),
-  });
+  return (
+    <span>
+      {t("products.listFilters.tagFieldOptions", { name, values: "" })}
+      {filter.optionIds.map((id, index) => {
+        const option = optionById.get(id);
+
+        return (
+          <Fragment key={id}>
+            {index > 0 && ", "}
+            <CharacteristicOptionLabel
+              label={
+                option?.label ??
+                t("products.listFilters.tagFieldOptionFallback", { id })
+              }
+              hex={option?.hex}
+            />
+          </Fragment>
+        );
+      })}
+    </span>
+  );
 }
 
 type ProductsListActiveFiltersProps = {

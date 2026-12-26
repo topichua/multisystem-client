@@ -77,3 +77,9 @@ export type ProductAddVariantFormValues = {
   quantity?: number;
   sku: string;
 };
+
+export type CharacteristicValueOption = {
+  value: string;
+  label: string;
+  hex?: string | null;
+};

@@ -34,6 +34,8 @@ export type CharacteristicBase = {
 export type CharacteristicListOption = {
   id: number;
   label: string;
+  /** Only for known colors of a color field. */
+  hex?: string | null;
   archivedAt: string | null;
 };
 
@@ -44,6 +46,8 @@ export type Characteristic = CharacteristicBase & {
 export type CharacteristicOption = {
   optionId: number;
   label: string;
+  /** Only for known colors of a color field. */
+  hex?: string | null;
   productCount: number;
   productVariantCount: number;
   archivedAt: string | null;
