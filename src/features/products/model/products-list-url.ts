@@ -1,3 +1,4 @@
+import { UNCATEGORIZED_CATEGORY_ID } from "@/features/categories/model/category.constants";
 import {
   parseProductsListByStatus,
   parseProductsListSort,
@@ -86,7 +87,10 @@ export function parseProductsListUrlSearchParams(
     ? categoryRaw
         .split(",")
         .map((s) => Number(s.trim()))
-        .filter((n) => Number.isFinite(n) && n >= 1)
+        .filter(
+          (n) =>
+            Number.isFinite(n) && (n >= 1 || n === UNCATEGORIZED_CATEGORY_ID),
+        )
     : [];
 
   let byStatus = parseProductsListByStatus(searchParams.get("byStatus"));
