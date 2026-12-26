@@ -169,7 +169,7 @@ export const MobileProductsListPage = observer(() => {
 
       <S.ScrollRegion>
         <ProductsListToolbar onToggleFilters={() => setFiltersOpen(true)} />
-        <ProductsListActiveFilters categoryNameById={categoryNameById} />
+        <ProductsListActiveFilters />
         {productsStore.listError && (
           <S.ErrorText type="danger">{productsStore.listError}</S.ErrorText>
         )}

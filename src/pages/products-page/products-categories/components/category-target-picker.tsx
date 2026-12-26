@@ -20,7 +20,8 @@ type CategoryTargetPickerProps = {
   emptyDescription: ReactNode;
   nullableOptionIcon: ReactNode;
   nullableOptionLabel: ReactNode;
-  selectedCategoryId: number | null;
+  /** `null` is the nullable option, `undefined` means nothing is chosen yet. */
+  selectedCategoryId: number | null | undefined;
   onSelectCategory: (categoryId: number | null) => void;
 };
 
@@ -46,7 +47,7 @@ export const CategoryTargetPicker = ({
 }: CategoryTargetPickerProps) => {
   const { t } = useTranslation();
   const [searchValue, setSearchValue] = useState("");
-  const isNullableOptionSelected = selectedCategoryId == null;
+  const isNullableOptionSelected = selectedCategoryId === null;
 
   const visibleCategories = useMemo(
     () => filterCategoryTreeBySearch(categories, searchValue),

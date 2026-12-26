@@ -1,16 +1,25 @@
+import { flattenCategories } from "@/features/categories/model/category-tree";
 import { isUncategorizedCategory } from "@/features/categories/model/category.constants";
 import type { Category } from "@/features/categories/model/category.types";
 
+/** Every category at every level, without the "Без категорії" row. */
+const listRealCategories = (categories: Category[]): Category[] =>
+  flattenCategories(categories).filter(
+    (category) => !isUncategorizedCategory(category),
+  );
+
 export const countCategoryTreeItems = (categories: Category[]): number =>
-  categories.reduce(
-    (sum, category) => sum + (isUncategorizedCategory(category) ? 0 : 1),
+  listRealCategories(categories).length;
+
+export const countCategoryTreeProducts = (categories: Category[]): number =>
+  listRealCategories(categories).reduce(
+    (sum, category) => sum + category.productCount,
     0,
   );
 
-export const countCategoryTreeProducts = (categories: Category[]): number =>
-  categories.reduce(
-    (sum, category) =>
-      sum + (isUncategorizedCategory(category) ? 0 : category.productCount),
+export const countCategoryTreeVariants = (categories: Category[]): number =>
+  listRealCategories(categories).reduce(
+    (sum, category) => sum + category.productVariantCount,
     0,
   );
 
@@ -68,8 +77,10 @@ export const excludeCategoryBranchById = (
     ];
   });
 
-export const hasCategoryUsage = (category: Category): boolean =>
-  category.productCount > 0 || category.productVariantCount > 0;
+/** True when the category or any of its subcategories has products. */
+export const hasCategoryBranchUsage = (category: Category): boolean =>
+  countCategoryTreeProducts([category]) > 0 ||
+  countCategoryTreeVariants([category]) > 0;
 
 export const getExpandableCategoryKeys = (categories: Category[]): string[] =>
   categories.flatMap((category) => {

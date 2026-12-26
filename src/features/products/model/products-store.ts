@@ -333,9 +333,11 @@ export class ProductsStore {
     });
   };
 
-  removeListCategoryId = (id: number): void => {
+  removeListCategoryIds = (ids: number[]): void => {
     runInAction(() => {
-      this.listCategoryIds = this.listCategoryIds.filter((c) => c !== id);
+      this.listCategoryIds = this.listCategoryIds.filter(
+        (id) => !ids.includes(id),
+      );
       this.page = 1;
     });
   };

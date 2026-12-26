@@ -14,6 +14,8 @@ import {
   PRODUCTS_LIST_SORT_VALUES,
   type ProductsListSort,
 } from "@/features/products/model/product.types";
+import { groupSelectedCategories } from "@/features/categories/model/category-tree";
+import { useCategoriesStore } from "@/features/categories/model/use-categories-store";
 import { useProductsStore } from "@/features/products/model/use-products-store";
 
 import { normalizeAppliedListKeyword } from "@/features/products/model/products-list-url";
@@ -36,6 +38,7 @@ export const ProductsListToolbar = observer(
     const { t } = useTranslation();
     const isMobileViewport = useIsMobileViewport();
     const productsStore = useProductsStore();
+    const categoriesStore = useCategoriesStore();
     const productsExport: ProductsExportController = useProductsExport();
     const [keywordDraft, setKeywordDraft] = useState(
       () => productsStore.listKeyword,
@@ -67,7 +70,14 @@ export const ProductsListToolbar = observer(
       [t],
     );
 
-    const filterCount = productsStore.appliedNonKeywordFilterCount;
+    // A category chosen with all its subcategories counts as one filter.
+    const filterCount =
+      productsStore.appliedNonKeywordFilterCount -
+      productsStore.listCategoryIds.length +
+      groupSelectedCategories(
+        categoriesStore.categories,
+        productsStore.listCategoryIds,
+      ).length;
 
     const exportModal = (
       <ProductsExportModal

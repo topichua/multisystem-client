@@ -7,7 +7,11 @@ import { UNCATEGORIZED_CATEGORY_ID } from "@/features/categories/model/category.
 import type { Category } from "@/features/categories/model/category.types";
 import { useIsMobileViewport } from "@/utils/use-media-query";
 
-import { excludeCategoryBranchById } from "../products-categories.utils";
+import {
+  countCategoryTreeProducts,
+  countCategoryTreeVariants,
+  excludeCategoryBranchById,
+} from "../products-categories.utils";
 import { CategoryTargetPicker } from "./category-target-picker";
 
 type DeleteCategoryWithProductsModalProps = {
@@ -21,7 +25,8 @@ type DeleteCategoryWithProductsModalProps = {
 
 type DeleteCategorySelectionState = {
   categoryId: number | null;
-  selectedCategoryId: number | null;
+  /** `undefined` until the user decides where the products go. */
+  selectedCategoryId: number | null | undefined;
 };
 
 export const DeleteCategoryWithProductsModal = ({
@@ -38,19 +43,21 @@ export const DeleteCategoryWithProductsModal = ({
   const [selectionState, setSelectionState] =
     useState<DeleteCategorySelectionState>({
       categoryId: currentCategoryId,
-      selectedCategoryId: null,
+      selectedCategoryId: undefined,
     });
   let selectedCategoryId = selectionState.selectedCategoryId;
 
   if (selectionState.categoryId !== currentCategoryId) {
     const nextSelectionState = {
       categoryId: currentCategoryId,
-      selectedCategoryId: null,
+      selectedCategoryId: undefined,
     };
 
     setSelectionState(nextSelectionState);
     selectedCategoryId = nextSelectionState.selectedCategoryId;
   }
+
+  const branch = category ? [category] : [];
 
   const availableCategories = useMemo(() => {
     const categoriesWithoutDeletedBranch = category
@@ -91,20 +98,27 @@ export const DeleteCategoryWithProductsModal = ({
       okText={t("categories.deleteCategory")}
       cancelText={t("categories.cancel")}
       confirmLoading={loading}
-      okButtonProps={{ danger: true }}
+      okButtonProps={{
+        danger: true,
+        disabled: selectedCategoryId === undefined,
+      }}
       cancelButtonProps={{ disabled: loading }}
-      onOk={() => void onDelete(selectedCategoryId)}
+      onOk={() => {
+        if (selectedCategoryId !== undefined) {
+          void onDelete(selectedCategoryId);
+        }
+      }}
     >
       <Typography.Paragraph>
         {t("categories.deleteTransferDescription", {
-          productCount: category?.productCount ?? 0,
-          productVariantCount: category?.productVariantCount ?? 0,
+          productCount: countCategoryTreeProducts(branch),
+          productVariantCount: countCategoryTreeVariants(branch),
         })}
       </Typography.Paragraph>
 
       {category != null && category.children.length > 0 ? (
         <Typography.Paragraph type="warning">
-          {t("categories.deleteCascadeWarning")}
+          {t("categories.deleteTransferCascadeWarning")}
         </Typography.Paragraph>
       ) : null}
 

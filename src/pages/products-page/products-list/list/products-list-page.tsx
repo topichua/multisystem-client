@@ -253,7 +253,7 @@ export const ProductsListPage = observer(() => {
         <Flex gap={24} align="flex-start" wrap="wrap">
           <div style={{ flex: "1 1 360px", minWidth: 0 }}>
             <ProductsListToolbar onToggleFilters={() => setFiltersOpen(true)} />
-            <ProductsListActiveFilters categoryNameById={categoryNameById} />
+            <ProductsListActiveFilters />
             {productsStore.listError && (
               <Text type="danger" style={{ display: "block", marginBottom: 8 }}>
                 {productsStore.listError}

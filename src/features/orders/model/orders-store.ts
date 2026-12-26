@@ -52,7 +52,7 @@ export type CatalogSearchProductGroup = {
 
 type CatalogSearchParams = {
   keyword: string;
-  categoryId?: number | null;
+  categoryIds?: number[];
   mode?: CatalogSearchMode;
 };
 
@@ -389,7 +389,7 @@ export class OrdersStore {
 
   searchCatalog = async ({
     keyword,
-    categoryId,
+    categoryIds,
     mode = "flat",
   }: CatalogSearchParams): Promise<void> => {
     const query = keyword.trim();
@@ -420,7 +420,7 @@ export class OrdersStore {
           page: 1,
           pageSize: 50,
           keyword: query,
-          categoryIds: categoryId != null ? [categoryId] : [],
+          categoryIds,
         });
 
         if (this.catalogSearchRequestSeq !== requestSeq) {
@@ -443,7 +443,7 @@ export class OrdersStore {
 
       const response = await productsApi.listProductVariants({
         keyword: query,
-        categoryIds: categoryId != null ? [categoryId] : undefined,
+        categoryIds,
       });
 
       if (this.catalogSearchRequestSeq !== requestSeq) {

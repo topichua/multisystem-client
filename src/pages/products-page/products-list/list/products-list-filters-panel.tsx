@@ -15,6 +15,7 @@ import { observer } from "mobx-react-lite";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { flattenCategories } from "@/features/categories/model/category-tree";
 import type { Category } from "@/features/categories/model/category.types";
 import { useCategoriesStore } from "@/features/categories/model/use-categories-store";
 import {
@@ -173,12 +174,15 @@ export const ProductsListFiltersPanel = observer(
       productsStore.listShowOnlyReserved,
     ]);
 
-    const toggleCategory = (id: number, checked: boolean): void => {
+    // A category is toggled together with all its subcategories.
+    const toggleCategory = (category: Category, checked: boolean): void => {
       const next = new Set(productsStore.draftCategoryIds);
-      if (checked) {
-        next.add(id);
-      } else {
-        next.delete(id);
+      for (const { id } of flattenCategories([category])) {
+        if (checked) {
+          next.add(id);
+        } else {
+          next.delete(id);
+        }
       }
       productsStore.setDraftCategoryIds([...next]);
     };
@@ -258,9 +262,7 @@ export const ProductsListFiltersPanel = observer(
               >
                 <Checkbox
                   checked={draftSet.has(category.id)}
-                  onChange={(e) =>
-                    toggleCategory(category.id, e.target.checked)
-                  }
+                  onChange={(e) => toggleCategory(category, e.target.checked)}
                 >
                   {category.name}
                 </Checkbox>

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 
 import { getApiErrorMessage } from "@/api/get-api-error-message";
+import { findCategoryById } from "@/features/categories/model/category-tree";
 import { isUncategorizedCategory } from "@/features/categories/model/category.constants";
 import type { Category } from "@/features/categories/model/category.types";
 import { useCategoriesStore } from "@/features/categories/model/use-categories-store";
@@ -11,7 +12,7 @@ import { useNotification } from "@/shared/components/notification/use-notificati
 
 import {
   getExpandableCategoryKeys,
-  hasCategoryUsage,
+  hasCategoryBranchUsage,
 } from "../products-categories.utils";
 import { resolveExpandedKeys } from "./products-categories-tree.utils";
 
@@ -255,14 +256,18 @@ export const useProductsCategoriesTree = ({
         return;
       }
 
-      if (hasCategoryUsage(category)) {
-        setPendingDeleteCategory(category);
+      // Search hides non-matching subcategories, so take the full branch.
+      const fullCategory =
+        findCategoryById(store.categories, category.id) ?? category;
+
+      if (hasCategoryBranchUsage(fullCategory)) {
+        setPendingDeleteCategory(fullCategory);
         return;
       }
 
       await deleteCategory(category);
     },
-    [deleteCategory],
+    [deleteCategory, store],
   );
 
   const handleDeleteCategoryWithTransfer = useCallback(

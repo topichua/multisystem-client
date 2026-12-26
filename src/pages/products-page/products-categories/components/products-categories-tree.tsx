@@ -2,6 +2,7 @@ import { Tree } from "antd";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
+import { findCategoryById } from "@/features/categories/model/category-tree";
 import type { Category } from "@/features/categories/model/category.types";
 
 import { CategoryInlineFormRow } from "./category-inline-form-row";
@@ -91,6 +92,9 @@ export const ProductsCategoriesTree = ({
           return (
             <CategoryTreeTitle
               category={category}
+              fullCategory={
+                findCategoryById(storeCategories, category.id) ?? category
+              }
               deleteLoading={deleteLoadingId === category.id}
               expandable={
                 category.children.length > 0 || addingParentId === category.id
@@ -126,6 +130,7 @@ export const ProductsCategoriesTree = ({
       selectedCategoryId,
       setRenamingCategoryName,
       setSubcategoryName,
+      storeCategories,
       subcategoryName,
       t,
       toggleCategory,

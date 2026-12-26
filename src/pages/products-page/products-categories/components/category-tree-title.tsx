@@ -18,10 +18,16 @@ import { isUncategorizedCategory } from "@/features/categories/model/category.co
 import type { Category } from "@/features/categories/model/category.types";
 import { useIsMobileViewport } from "@/utils/use-media-query";
 
+import {
+  countCategoryTreeProducts,
+  hasCategoryBranchUsage,
+} from "../products-categories.utils";
 import * as S from "./products-categories-tree.styled";
 
 type CategoryTreeTitleProps = {
   category: Category;
+  /** The same category with all subcategories, including those hidden by search. */
+  fullCategory: Category;
   expandable: boolean;
   expanded: boolean;
   selected: boolean;
@@ -41,6 +47,7 @@ const stopActionClick = (event: MouseEvent<HTMLElement>) => {
 
 export const CategoryTreeTitle = ({
   category,
+  fullCategory,
   expandable,
   expanded,
   selected,
@@ -81,6 +88,10 @@ export const CategoryTreeTitle = ({
     }
   };
 
+  const subcategoryProductCount = countCategoryTreeProducts(
+    fullCategory.children,
+  );
+
   const productsCount =
     category.productCount > 0 || category.productVariantCount > 0 ? (
       <S.CategoryProductsCount>
@@ -91,6 +102,20 @@ export const CategoryTreeTitle = ({
         {t("categories.productVariantsWord", {
           count: category.productVariantCount,
         })}
+        {subcategoryProductCount > 0 && (
+          <>
+            {" · "}
+            {t("categories.moreInSubcategories", {
+              count: subcategoryProductCount,
+            })}
+          </>
+        )}
+      </S.CategoryProductsCount>
+    ) : subcategoryProductCount > 0 ? (
+      <S.CategoryProductsCount>
+        {t("categories.productsInSubcategories", {
+          count: subcategoryProductCount,
+        })}
       </S.CategoryProductsCount>
     ) : (
       <S.CategoryProductsCount>
@@ -98,7 +123,48 @@ export const CategoryTreeTitle = ({
       </S.CategoryProductsCount>
     );
 
-  const deleteConfirm = (
+  // The move dialog already asks for confirmation when there are products.
+  const deleteNeedsDialog = hasCategoryBranchUsage(fullCategory);
+
+  const handleDeleteClick = (event: MouseEvent<HTMLElement>) => {
+    stopActionClick(event);
+
+    if (deleteNeedsDialog) {
+      setMenuOpen(false);
+      void onDeleteCategory(category);
+    }
+  };
+
+  const deleteButton = isMobileViewport ? (
+    <Button
+      danger
+      type="text"
+      block
+      loading={deleteLoading}
+      icon={<TrashIcon size={16} />}
+      style={{ justifyContent: "flex-start" }}
+      aria-label={t("categories.delete")}
+      onClick={handleDeleteClick}
+    >
+      {t("categories.delete")}
+    </Button>
+  ) : (
+    <Button
+      type="text"
+      size="small"
+      danger
+      loading={deleteLoading}
+      icon={<TrashIcon size={16} />}
+      aria-label={t("categories.delete")}
+      onClick={handleDeleteClick}
+      disabled={!canManageCategory}
+      style={{ opacity: !canManageCategory ? 0 : 1 }}
+    />
+  );
+
+  const deleteAction = deleteNeedsDialog ? (
+    deleteButton
+  ) : (
     <Popconfirm
       title={t("categories.deleteConfirm")}
       description={
@@ -109,35 +175,13 @@ export const CategoryTreeTitle = ({
       okText={t("categories.delete")}
       cancelText={t("categories.cancel")}
       okButtonProps={{ danger: true }}
-      onConfirm={() => void onDeleteCategory(category)}
+      onConfirm={() => {
+        setMenuOpen(false);
+        void onDeleteCategory(category);
+      }}
       placement="left"
     >
-      {isMobileViewport ? (
-        <Button
-          danger
-          type="text"
-          block
-          loading={deleteLoading}
-          icon={<TrashIcon size={16} />}
-          style={{ justifyContent: "flex-start" }}
-          aria-label={t("categories.delete")}
-          onClick={stopActionClick}
-        >
-          {t("categories.delete")}
-        </Button>
-      ) : (
-        <Button
-          type="text"
-          size="small"
-          danger
-          loading={deleteLoading}
-          icon={<TrashIcon size={16} />}
-          aria-label={t("categories.delete")}
-          onClick={stopActionClick}
-          disabled={!canManageCategory}
-          style={{ opacity: !canManageCategory ? 0 : 1 }}
-        />
-      )}
+      {deleteButton}
     </Popconfirm>
   );
 
@@ -170,7 +214,7 @@ export const CategoryTreeTitle = ({
         disabled={!canManageCategory}
         style={{ opacity: !canManageCategory ? 0 : 1 }}
       />
-      {deleteConfirm}
+      {deleteAction}
     </>
   );
 
@@ -225,7 +269,7 @@ export const CategoryTreeTitle = ({
             >
               {t("categories.moveCategory")}
             </Button>
-            {deleteConfirm}
+            {deleteAction}
           </Flex>
         )}
         onOpenChange={setMenuOpen}

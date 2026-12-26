@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { getCategoryBranchIds } from "@/features/categories/model/category-tree";
 import { useCategoriesStore } from "@/features/categories/model/use-categories-store";
 import type { CatalogSearchMode } from "@/features/orders/model/orders-store";
 import { useOrdersStore } from "@/features/orders/model/use-orders-store";
@@ -64,7 +65,13 @@ export function useCatalogProductSearch({
       void ordersStore
         .searchCatalog({
           keyword: trimmedSearch,
-          categoryId: selectedCategoryId,
+          categoryIds:
+            selectedCategoryId == null
+              ? undefined
+              : getCategoryBranchIds(
+                  categoriesStore.categories,
+                  selectedCategoryId,
+                ),
           mode: catalogSearchMode,
         })
         .catch(() => undefined);
@@ -73,6 +80,7 @@ export function useCatalogProductSearch({
     return () => window.clearTimeout(timer);
   }, [
     catalogSearchMode,
+    categoriesStore,
     debounceMs,
     enabled,
     minSearchLength,
